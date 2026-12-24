@@ -12,20 +12,26 @@ This skill has your agent look things up instead, in the version of ViewInspecto
 
 The skill walks your agent through these steps:
 
-1. **Find the checkout.** Xcode has already downloaded ViewInspector’s source, including its guides and tests. They match your project’s version.
-2. **Confirm API support.** Check ViewInspector’s readiness list for each view and modifier the test touches. If one is unsupported, the agent stops and proposes another way to verify the behavior.
+1. **Find the checkout.** Xcode has already downloaded ViewInspector’s source, including its guides and tests. They match your project’s version. The agent asks `xcodebuild` where they are.
+2. **Confirm API support.** Check ViewInspector’s readiness list for each view and modifier the test touches. If one is unsupported, the agent proposes a workaround and waits for your choice.
 3. **Find a precedent.** Look for a similar test in your project, then in ViewInspector’s own tests, then in its guides.
-4. **Write the test, then run it.** The agent has to see the test fail for the expected reason, then pass. With TDD, the skill stays active from red through green, while your TDD process sets the pace.
+4. **Write the test, then run it.** The agent has to see the test fail for the expected reason, then pass. If the view already works, the agent breaks it temporarily to see the failure. With TDD, the skill stays active from red through green, while your TDD process sets the pace.
+
+When a ViewInspector lookup throws, the agent rules out an outdated ViewInspector, then an unsupported API, then checks that the view is in the inspected hierarchy.
 
 It also guides the style of the tests:
 
-- Call `inspect()` directly unless the test needs the view hosted. Then use [TestableView](https://github.com/jonreid/TestableView) to hide the boilerplate.
-- Find views by accessibility identifier. Find by text only where an identifier can’t single out the view.
+- Write them in XCTest, even if your other tests use Swift Testing.
+- Test behavior, including any conditional. Leave purely cosmetic styling to SwiftUI previews.
+- Call `inspect()` directly unless the test needs the view hosted. Then follow your project’s existing approach. If there isn’t one, the agent asks you to choose between [TestableView](https://github.com/jonreid/TestableView), which hides the boilerplate, and ViewInspector’s own approaches.
+- Find views by accessibility identifier, or by type for child views and containers. Find by text only where an identifier can’t single out the view.
+- Wrap each `find` in a helper named in domain terms.
 - Assign `actualView()` to a variable before using it.
+- Pair every absence test with a positive control, so a broken identifier can’t pass as “absent”.
 
 ## Example
 
-Here’s the style of test it aims for, from the TestableView sample app:
+Here’s the style of test it aims for, adapted from the TestableView sample app:
 
 ```swift
 @MainActor
@@ -33,20 +39,29 @@ func test_incrementOnce_withTestableView() throws {
     var sut = ContentView()
 
     inspectChangingView(&sut) { view in
-        try view.find(viewWithAccessibilityIdentifier: "increment").button().tap()
+        try view.incrementButton().tap()
 
-        let count = try view.find(viewWithAccessibilityIdentifier: "count").text().string()
-        XCTAssertEqual(count, "1")
+        XCTAssertEqual(try view.count(), "1")
+    }
+}
+
+private extension InspectableView {
+    func incrementButton() throws -> InspectableView<ViewType.Button> {
+        try find(viewWithAccessibilityIdentifier: "increment").button()
+    }
+
+    func count() throws -> String {
+        try find(viewWithAccessibilityIdentifier: "count").text().string()
     }
 }
 ```
 
 ## Requirements
 
-- An Xcode project that gets ViewInspector through Swift Package Manager, linked to your test target. The skill looks for its source in Xcode’s default DerivedData location.
-- For tests that need the view hosted, [add TestableView to your project](https://github.com/jonreid/TestableView#adding-it-to-your-project).
+- An Xcode project that gets ViewInspector through Swift Package Manager, linked to your test target. The skill finds its source through your scheme’s build settings.
+- Optional: for tests that need the view hosted, [add TestableView to your project](https://github.com/jonreid/TestableView#adding-it-to-your-project).
 
-To start a new app with both already set up, use the [Agentic SwiftUI Starter](https://github.com/jonreid/AgenticSwiftUIStarter).
+To start a new app with ViewInspector and TestableView already set up, use the [Agentic SwiftUI Starter](https://github.com/jonreid/AgenticSwiftUIStarter).
 
 ## Installation
 
