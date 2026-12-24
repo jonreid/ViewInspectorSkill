@@ -21,7 +21,7 @@ When a ViewInspector lookup throws, the agent rules out an outdated ViewInspecto
 
 It also guides the style of the tests:
 
-- Write them in XCTest, even if your other tests use Swift Testing.
+- Write them in XCTest, even if your other tests use Swift Testing. To test changing state or an injected environment value, ViewInspector has to host the view and inspect it once it appears, so the test waits on an `XCTestExpectation`. The rare exception is a test that only checks initial state: it can inspect the view right away, so it can use Swift Testing.
 - Test behavior, including any conditional. Leave purely cosmetic styling to SwiftUI previews.
 - Call `inspect()` directly unless the test needs the view hosted. Then follow your project’s existing approach. If there isn’t one, the agent asks you to choose between [TestableView](https://github.com/jonreid/TestableView), which hides the boilerplate, and ViewInspector’s own approaches.
 - Find views by accessibility identifier, or by type for child views and containers. Find by text only where an identifier can’t single out the view.

@@ -33,11 +33,13 @@ Rule out causes in this order. Done when one explains the error and the lookup s
 
 1. **Outdated ViewInspector**: if existing tests with simple lookups also throw, the project's version may predate the OS under test, whose SwiftUI internals it can't read. Propose updating it.
 2. **Unsupported API**: do steps 1–2 above.
-3. **View not in the inspected hierarchy**: check that the identifier is right, its condition is true, and the view is hosted if it depends on `@State` or `@Environment`.
+3. **View not in the inspected hierarchy**: check that the identifier is right, its condition is true, and the view is hosted if the test changes `@State` or injects an `@Environment` value.
 
 ## Test style
 
-- Write ViewInspector tests in XCTest, even when the project's other tests use Swift Testing.
+- Write ViewInspector tests in XCTest, even when the project's other tests use Swift Testing. A test that changes `@State` or injects an `@Environment` value needs the view **hosted**: its inspection closure runs only once the view appears, so the test must wait on an `XCTestExpectation`. TestableView's helpers do that waiting.
+
+  Rare exception: a test that only checks initial state can assert directly on `sut.inspect()`, with nothing to wait for, so it can use Swift Testing.
 
 - Test behavior: what the view does, what it communicates (like a button's destructive role), and any conditional, even one that affects appearance. By default, leave purely cosmetic styling to SwiftUI previews.
 
