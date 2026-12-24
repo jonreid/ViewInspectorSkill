@@ -93,7 +93,7 @@ Update with `git pull`.
 
 ## STARTER_CHARACTER
 
-This skill defines `STARTER_CHARACTER = 🔍` at the top. On every reply, it shows that your AI tool is still following the skill’s instructions.
+This skill defines `STARTER_CHARACTER = 🕵️` at the top. On every reply, it shows that your AI tool is still following the skill’s instructions.
 
 To activate this, add the following to your global AGENTS.md or CLAUDE.md:
 ```

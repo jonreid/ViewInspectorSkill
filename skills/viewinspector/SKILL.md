@@ -9,7 +9,7 @@ metadata:
 
 # ViewInspector
 
-STARTER_CHARACTER = 🔍
+STARTER_CHARACTER = 🕵️
 
 ## Steps
 
