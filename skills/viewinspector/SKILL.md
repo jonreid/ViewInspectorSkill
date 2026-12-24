@@ -4,7 +4,7 @@ description: ViewInspector tests for SwiftUI views. Use when writing or changing
 license: MIT
 metadata:
   author: Jon Reid
-  version: "1.0"
+  version: "1.0-beta"
 ---
 
 # ViewInspector
