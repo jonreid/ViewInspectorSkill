@@ -1,37 +1,39 @@
 # ViewInspector Skill
 
-This is a coding agent skill for writing unit tests of SwiftUI views using [ViewInspector](https://github.com/nalexn/ViewInspector) by Alexey Naumov.
+A coding agent skill to write unit tests of SwiftUI views using Alexy Naumov’s [ViewInspector](https://github.com/nalexn/ViewInspector).
 
-SwiftUI resists unit testing, because views don’t expose their internal structure. [ViewInspector gets past that](https://qualitycoding.org/viewinspector-swiftui-testing/). It gives your test an inspectable copy of a view, so you can find subviews, read their text and other attributes, and tap buttons to trigger their actions.
+SwiftUI resists unit testing, because views don’t expose their internal structure. [ViewInspector overcomes this](https://qualitycoding.org/viewinspector-swiftui-testing/) by providing an inspectable copy of your views. Tests can find subviews, read their text and other attributes, and tap buttons to trigger their actions.
 
-But ViewInspector’s API is large, and its support for SwiftUI varies by view and modifier. An agent might guess at calls that don’t exist, or keep trying to inspect something ViewInspector doesn’t support.
+But ViewInspector doesn’t support all views and modifiers, and the API is quite extensive. Agents may suggest non-existent methods, or try to examine items which don’t have ViewInspector support.
 
-This skill has your agent look things up instead, in the version of ViewInspector your project uses.
+So his skill has your agent look things up, using the version of ViewInspector you have in your project.
 
 ## What It Does
 
-The skill walks your agent through these steps:
+The skill helps your agent to:
 
-1. **Find the checkout.** Xcode has already downloaded ViewInspector’s source, including its guides and tests. They match your project’s version. The agent asks `xcodebuild` where they are.
-2. **Confirm API support.** Check ViewInspector’s readiness list for each view and modifier the test touches. If one is unsupported, the agent proposes a workaround and waits for your choice.
-3. **Find a precedent.** Look for a similar test in your project, then in ViewInspector’s own tests, then in its guides.
-4. **Write the test, then run it.** The agent has to see the test fail for the expected reason, then pass. If the view already works, the agent breaks it temporarily to see the failure. With TDD, the skill stays active from red through green, while your TDD process sets the pace.
+1. **Find the checkout.** Through Swift Package Manager, your project already a copy of ViewInspector (including its documentation and tests). The agent locates these using `xcodebuild`.
+2. **Check API support.** For each view and modifier, the agent checks if they are supported by ViewInspector. Where they are not, the agent proposes a workaround and and waits for your decision.
+3. **Look for examples.** The best place to search for examples you can lean on is your own code. Another great place is ViewInspector’s own unit tests. And of course, the agent can check ViewInspector’s documentation.
+4. **Create and execute tests.** Your agent creates tests and runs them. To confirm that a test works correctly, we must see the test both fail and pass. If a test already functions correctly, your agent temporarily disables the functionality to cause the test to fail. Throughout this process, the skill remains active to assist you.
 
-When a ViewInspector lookup throws, the agent rules out an outdated ViewInspector, then an unsupported API, then checks that the view is in the inspected hierarchy.
+If a search for a subview fails, the agent first checks that you’re using an up-to-date version of ViewInspector. Then it verifies that the subview is actually part of the view hierarchy. Finally, it checks whether ViewInspector supports that element.
 
-It also guides the style of the tests:
+### Style
 
-- Write them in XCTest, even if your other tests use Swift Testing. To test changing state or an injected environment value, ViewInspector has to host the view and inspect it once it appears, so the test waits on an `XCTestExpectation`. The rare exception is a test that only checks initial state: it can inspect the view right away, so it can use Swift Testing.
-- Test behavior, including any conditional. Leave purely cosmetic styling to SwiftUI previews.
-- Call `inspect()` directly unless the test needs the view hosted. Then follow your project’s existing approach. If there isn’t one, the agent asks you to choose between [TestableView](https://github.com/jonreid/TestableView), which hides the boilerplate, and ViewInspector’s own approaches.
-- Find views by accessibility identifier, or by type for child views and containers. Find by text only where an identifier can’t single out the view.
-- Wrap each `find` in a helper named in domain terms.
-- Assign `actualView()` to a variable before using it.
-- Pair every absence test with a positive control, so a broken identifier can’t pass as “absent”.
+For tests which check changing values or an injected environment variable, ViewInspector triggers the change and waits for an XCTestExpectation to know when the view has updated. Consequently, tests almos always require XCTest. (There is one exception: tests that simply check a view’s initial state can examine it immediately and so may use Swift Testing.)
+
+This skill also promotes a certain style of testing views:
+
+- [Test behavior](https://qualitycoding.org/what-to-test-in-swiftui/): if the UI does something meaningful, I want to write a test for it. Don’t test appearance: visual design is a human judgement.
+- The agent will follow your project’s existing approach. If there isn’t one, you can choose between [TestableView](https://github.com/jonreid/TestableView) (which hides boilerplate) or approaches from ViewInspector’s documentation.
+- [Find views by accessibility view](https://qualitycoding.org/find-swiftui-views-unit-tests/) to avoid locking down a particular layout. Use custom helpers to `find` views so that tests express domain terms.
+- When using `actualView()` to access a custom view, assign it to a named variable instead of chaining to  improve readability.
+- For each test of non-existence, also write a positive test.
 
 ## Example
 
-Here’s the style of test it aims for, adapted from the TestableView sample app:
+Here’s the type of test this skill aims to help you create. (This is from the TestableView sample app.)
 
 ```swift
 @MainActor
@@ -58,14 +60,14 @@ private extension InspectableView {
 
 ## Requirements
 
-- An Xcode project that gets ViewInspector through Swift Package Manager, linked to your test target. The skill finds its source through your scheme’s build settings.
-- Optional: for tests that need the view hosted, [add TestableView to your project](https://github.com/jonreid/TestableView#adding-it-to-your-project).
+- An Xcode project that imports ViewInspector through Swift Package Manager, connected to your test target. The skill finds your copy of ViewInspector.
+- (Optional) [Add TestableView to your project](https://github.com/jonreid/TestableView#adding-it-to-your-project) to reduce ViewInspector boilerplate for views that change state.
 
-To start a new app with ViewInspector and TestableView already set up, use the [Agentic SwiftUI Starter](https://github.com/jonreid/AgenticSwiftUIStarter).
+To create a new app that already comes loaded with ViewInspector and TestableView, use my [Agentic SwiftUI Starter](https://github.com/jonreid/AgenticSwiftUIStarter).
 
 ## Installation
 
-Using the [skills CLI](https://github.com/vercel-labs/skills), which works with Claude Code, Codex, Cursor, and other agents:
+Easiest: use the [skills CLI](https://github.com/vercel-labs/skills), which works with Claude Code, Codex, Cursor, and many other agents:
 
 ```
 npx skills add jonreid/ViewInspectorSkill
@@ -73,7 +75,7 @@ npx skills add jonreid/ViewInspectorSkill
 
 This installs into your current project. Add `-g` to make it available across all projects.
 
-Or clone this repo and symlink the skill into your agent’s skills folder. For Claude Code:
+Alternatively, you can clone this repo and symlink the skill into your agent’s skills folder. For example, for Claude Code:
 
 ```
 git clone https://github.com/jonreid/ViewInspectorSkill.git
@@ -107,10 +109,10 @@ Without this line in your global AGENTS.md or CLAUDE.md, you lose that ongoing s
 
 ## See Also
 
-- [TestableView](https://github.com/jonreid/TestableView): Cut the boilerplate from ViewInspector tests of views that use `@State` or `@Environment`, so you can zero in on your test’s intent.
-- [Agentic SwiftUI Starter](https://github.com/jonreid/AgenticSwiftUIStarter): Start your app from a template built for agentic coding with rapid test feedback. It comes with ViewInspector and TestableView, a fast-testing Core package, and code smell coaching on each commit.
-- [TDD Skill](https://github.com/jonreid/TDDSkill): Keep your agent from jumping straight to code. It plans the test order, predicts each failure, and moves through red, green, and refactor in small steps, stopping when something surprises it.
-- [Discovery Tree Skill](https://github.com/jonreid/DiscoveryTreeSkill): Instead of a flat to-do list, see your work as a tree. Break tasks into subtrees only as you discover what they need, and see at a glance what’s done, in progress, or blocked.
+- [TestableView](https://github.com/jonreid/TestableView): Simplify ViewInspector tests that use `@State` or `@Environment`, so you can concentrate on what you are testing.
+- [Agentic SwiftUI Starter](https://github.com/jonreid/AgenticSwiftUIStarter): Begin developing an app using a starter project optimized for agentic development. Uses a simple architecture to optimize test feedback speed. Provides code smell analysis with coaching on every commit.
+- [TDD Skill](https://github.com/jonreid/TDDSkill): Keep your agent from jumping straight to code and backfilling potentially meaningless tests. Create a test plan. Go through red/green/refactor in small steps. Predict each failure and success, stopping when something unexpected occurs.
+- [Discovery Tree Skill](https://github.com/jonreid/DiscoveryTreeSkill): Instead of a flat to-do list, see your work as a tree. Break tasks into subtasks (and sub-subtasks) only as you discover what they need, and see at a glance what’s done, in progress, or blocked.
 
 ## About the Author
 
