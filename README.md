@@ -1,19 +1,19 @@
 # ViewInspector Skill
 
-A coding agent skill to write unit tests of SwiftUI views using Alexy Naumov’s [ViewInspector](https://github.com/nalexn/ViewInspector).
+A coding agent skill to write unit tests of SwiftUI views using Alexey Naumov’s [ViewInspector](https://github.com/nalexn/ViewInspector).
 
 SwiftUI resists unit testing, because views don’t expose their internal structure. [ViewInspector overcomes this](https://qualitycoding.org/viewinspector-swiftui-testing/) by providing an inspectable copy of your views. Tests can find subviews, read their text and other attributes, and tap buttons to trigger their actions.
 
 But ViewInspector doesn’t support all views and modifiers, and the API is quite extensive. Agents may suggest non-existent methods, or try to examine items which don’t have ViewInspector support.
 
-So his skill has your agent look things up, using the version of ViewInspector you have in your project.
+So this skill has your agent look things up, using the version of ViewInspector you have in your project.
 
 ## What It Does
 
 The skill helps your agent to:
 
-1. **Find the checkout.** Through Swift Package Manager, your project already a copy of ViewInspector (including its documentation and tests). The agent locates these using `xcodebuild`.
-2. **Check API support.** For each view and modifier, the agent checks if they are supported by ViewInspector. Where they are not, the agent proposes a workaround and and waits for your decision.
+1. **Find the checkout.** Through Swift Package Manager, your project already has a copy of ViewInspector (including its documentation and tests). The agent locates these using `xcodebuild`.
+2. **Check API support.** For each view and modifier, the agent checks if they are supported by ViewInspector. Where they are not, the agent proposes a workaround and waits for your decision.
 3. **Look for examples.** The best place to search for examples you can lean on is your own code. Another great place is ViewInspector’s own unit tests. And of course, the agent can check ViewInspector’s documentation.
 4. **Create and execute tests.** Your agent creates tests and runs them. To confirm that a test works correctly, we must see the test both fail and pass. If a test already functions correctly, your agent temporarily disables the functionality to cause the test to fail. Throughout this process, the skill remains active to assist you.
 
@@ -21,14 +21,14 @@ If a search for a subview fails, the agent first checks that you’re using an u
 
 ### Style
 
-For tests which check changing values or an injected environment variable, ViewInspector triggers the change and waits for an XCTestExpectation to know when the view has updated. Consequently, tests almos always require XCTest. (There is one exception: tests that simply check a view’s initial state can examine it immediately and so may use Swift Testing.)
+For tests which check changing values or an injected environment variable, ViewInspector triggers the change and waits for an XCTestExpectation to know when the view has updated. Consequently, tests almost always require XCTest. (There is one exception: tests that simply check a view’s initial state can examine it immediately and so may use Swift Testing.)
 
 This skill also promotes a certain style of testing views:
 
 - [Test behavior](https://qualitycoding.org/what-to-test-in-swiftui/): if the UI does something meaningful, I want to write a test for it. Don’t test appearance: visual design is a human judgement.
 - The agent will follow your project’s existing approach. If there isn’t one, you can choose between [TestableView](https://github.com/jonreid/TestableView) (which hides boilerplate) or approaches from ViewInspector’s documentation.
-- [Find views by accessibility view](https://qualitycoding.org/find-swiftui-views-unit-tests/) to avoid locking down a particular layout. Use custom helpers to `find` views so that tests express domain terms.
-- When using `actualView()` to access a custom view, assign it to a named variable instead of chaining to  improve readability.
+- [Find views by accessibility identifier](https://qualitycoding.org/find-swiftui-views-unit-tests/) to avoid locking down a particular layout. Use custom helpers to `find` views so that tests express domain terms.
+- When using `actualView()` to access a custom view, assign it to a named variable instead of chaining to improve readability.
 - For each test of non-existence, also write a positive test.
 
 ## Example
